@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Mini Book Hub — Home</title>
+
+  <!-- Minimal original styling -->
+  <style>
+    :root{
+      --bg:#f5f7fb; --card:#fff; --muted:#6b6f76; --accent:#0b67ff;
+      --radius:10px; --shadow:0 8px 22px rgba(12,20,40,0.06);
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+    }
+    *{box-sizing:border-box}
+    body{margin:0; min-height:100vh; background:var(--bg); color:#111}
+    header{background:var(--card); border-bottom:1px solid #e7ebf2; box-shadow:var(--shadow)}
+    .wrap{max-width:1100px; margin:18px auto; padding:14px}
+    .top{display:flex; justify-content:space-between; align-items:center; gap:12px}
+    .brand{color:var(--accent); font-weight:700; font-size:20px}
+    .link-btn{padding:8px 12px; text-decoration:none; border-radius:8px; border:1px solid #eef3fb; background:#fff; color:#111; font-weight:600}
+    .controls{display:flex; gap:12px; flex-wrap:wrap; margin:18px 0}
+    .control{display:flex; flex-direction:column; gap:6px}
+    .control input, .control select{padding:8px 10px; border-radius:8px; border:1px solid #e6e9ef; min-width:170px}
+    .grid{display:grid; gap:16px; grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+    .card{background:var(--card); border-radius:12px; overflow:hidden; box-shadow:var(--shadow); border:1px solid #eef3f8}
+    .cover{width:100%; height:150px; object-fit:cover; display:block; background:#eef3f8}
+    .meta{padding:10px}
+    .title{margin:0; font-size:15px; font-weight:700}
+    .author{margin:6px 0 0; color:var(--muted); font-size:13px}
+    .chip{display:inline-block;margin-top:8px;padding:6px 8px;border-radius:999px;font-weight:600;background:#f2f8ff;color:var(--accent);font-size:12px}
+    .note{text-align:center;color:var(--muted);margin:18px 0}
+    @media (max-width:520px){ .controls{flex-direction:column} .control input{min-width:100%} }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap top" role="banner">
+      <div>
+        <div class="brand">Mini Book Hub</div>
+        <div class="muted" style="font-size:13px;color:#77808a">A lightweight book list (stored locally)</div>
+      </div>
+      <nav>
+        <a class="link-btn" href="admin.html" aria-label="Go to admin page">Admin</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap" id="app" role="main">
+    <!-- Controls -->
+    <div class="controls" aria-hidden="false">
+      <div class="control">
+        <label for="catFilter">Category</label>
+        <select id="catFilter" aria-label="Filter by category">
+          <option value="All">All</option>
+          <option value="Fiction">Fiction</option>
+          <option value="Comedy">Comedy</option>
+          <option value="Technical">Technical</option>
+        </select>
+      </div>
+
+      <div class="control">
+        <label for="titleSort">Sort</label>
+        <select id="titleSort" aria-label="Sort titles">
+          <option value="none">None</option>
+          <option value="asc">Title A → Z</option>
+          <option value="desc">Title Z → A</option>
+        </select>
+      </div>
+
+      <div class="control" style="flex:1; min-width:180px">
+        <label for="q">Search</label>
+        <input id="q" type="search" placeholder="Search title or author" aria-label="Search books">
+      </div>
+    </div>
+
+    <!-- Books grid -->
+    <section id="booksList" class="grid" aria-live="polite" aria-label="Books list">
+      <!-- cards injected here -->
+    </section>
+
+    <p class="note">All data is saved in your browser only (localStorage).</p>
+  </main>
+
+  <script>
+    (function(){
+      const KEY = 'mini_hub_books_v2';
+
+      // Small original sample set
+      const SAMPLE = [
+        { id: gen(), title: 'The Road Less Traveled', author: 'M. Scott Peck', category: 'Fiction', image: '' },
+        { id: gen(), title: 'Hands-On Python', author: 'R. Smith', category: 'Technical', image: '' },
+        { id: gen(), title: 'Laugh Lines', author: 'J. Rivers', category: 'Comedy', image: '' }
+      ];
+
+      // helpers
+      function gen(){ return 'id' + Math.random().toString(36).slice(2,10) }
+      function save(arr){ localStorage.setItem(KEY, JSON.stringify(arr)) }
+      function load(){ try{ const r = JSON.parse(localStorage.getItem(KEY)); if(Array.isArray(r)) return r; }catch(e){} return SAMPLE.slice() }
+
+      // DOM
+      const listEl = document.getElementById('booksList');
+      const catFilter = document.getElementById('catFilter');
+      const titleSort = document.getElementById('titleSort');
+      const qInput = document.getElementById('q');
+
+      // image fallback generator (placeholder text-based)
+      function placeholder(category){
+        // simple SVG data URL with the category text
+        const txt = encodeURIComponent(category || 'Book');
+        const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='800' height='450'><rect width='100%' height='100%' fill='%23eef4fb'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' font-family='Arial' font-size='36' fill='%237987b8'>${txt}</text></svg>`;
+        return 'data:image/svg+xml;charset=utf-8,' + svg;
+      }
+
+      // render
+      function render(){
+        const all = load();
+        let out = all.slice();
+
+        // filter
+        const cat = catFilter.value;
+        if(cat && cat !== 'All') out = out.filter(b => b.category === cat);
+
+        // search
+        const q = qInput.value.trim().toLowerCase();
+        if(q) out = out.filter(b => (b.title + ' ' + b.author).toLowerCase().includes(q));
+
+        // sort
+        const s = titleSort.value;
+        if(s === 'asc') out.sort((a,b)=> a.title.localeCompare(b.title));
+        if(s === 'desc') out.sort((a,b)=> b.title.localeCompare(a.title));
+
+        // build grid
+        listEl.innerHTML = '';
+        if(out.length === 0){
+          const p = document.createElement('p');
+          p.textContent = 'No books found.';
+          p.style.gridColumn = '1/-1';
+          p.style.color = '#6b6f76';
+          listEl.appendChild(p);
+          return;
+        }
+
+        out.forEach(b => {
+          const card = document.createElement('article');
+          card.className = 'card';
+          // image
+          const img = document.createElement('img');
+          img.className = 'cover';
+          img.alt = b.title + ' cover';
+          img.src = b.image || placeholder(b.category);
+          card.appendChild(img);
+
+          const md = document.createElement('div');
+          md.className = 'meta';
+          const h = document.createElement('h3');
+          h.className = 'title';
+          h.textContent = b.title;
+          const a = document.createElement('div');
+          a.className = 'author';
+          a.textContent = 'by ' + b.author;
+          const chip = document.createElement('span');
+          chip.className = 'chip';
+          chip.textContent = b.category || 'General';
+
+          md.appendChild(h);
+          md.appendChild(a);
+          md.appendChild(chip);
+          card.appendChild(md);
+
+          listEl.appendChild(card);
+        });
+      }
+
+      // attach listeners
+      catFilter.addEventListener('change', render);
+      titleSort.addEventListener('change', render);
+      qInput.addEventListener('input', debounce(render, 180));
+
+      // initial population if empty
+      if(!localStorage.getItem(KEY)) save(SAMPLE.slice());
+
+      // render once
+      render();
+
+      // debounce util
+      function debounce(fn, ms){
+        let t;
+        return function(...args){ clearTimeout(t); t = setTimeout(()=>fn.apply(this,args), ms); };
+      }
+
+      // expose for debugging (optional)
+      window.miniHub = {
+        load, save, render
+      };
+    })();
+  </script>
+</body>
+</html>

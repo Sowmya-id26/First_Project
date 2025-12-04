@@ -1,0 +1,1 @@
+export const url="https://fullstack-e4bed-default-rtdb.asia-southeast1.firebasedatabase.app/";

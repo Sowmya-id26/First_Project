@@ -1,0 +1,10 @@
+body{
+    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+    padding: 20px;
+    background-color: azure;
+    input{padding: 10px};
+    button{
+        padding: 10px;
+        li{list-style-type: none;};
+}
+}

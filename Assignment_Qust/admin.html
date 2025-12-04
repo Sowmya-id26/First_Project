@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Book Dashboard — Admin Panel</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-row">
+      <h1 class="brand">Admin Panel: Books</h1>
+      <nav>
+        <a href="index.html" class="btn">Back to Library</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container admin">
+    <!-- Create / update books -->
+    <section class="card">
+      <h2>Add a New Book</h2>
+
+      <form id="addBookForm" class="form" autocomplete="off">
+        <div class="field">
+          <label for="title">Book Title <span aria-hidden="true">*</span></label>
+          <input id="title" maxlength="120" required />
+        </div>
+
+        <div class="field">
+          <label for="author">Book Author <span aria-hidden="true">*</span></label>
+          <input id="author" maxlength="80" required />
+        </div>
+
+        <div class="field">
+          <label for="category">Select Category <span aria-hidden="true">*</span></label>
+          <select id="category" required>
+            <option value="">-- choose one --</option>
+            <option value="Fiction">Fiction</option>
+            <option value="Comedy">Comedy</option>
+            <option value="Technical">Technical</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="imageUrl">Cover Image URL (optional)</label>
+          <input id="imageUrl" placeholder="" />
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn primary">Save Book</button>
+          <button type="button" id="clearAll" class="btn danger">Remove All Books</button>
+        </div>
+
+        <p id="formMessage" class="muted" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <!-- Existing items -->
+    <section class="card">
+      <h2>Books in Storage</h2>
+      <div id="adminBooksGrid" class="grid small-cards" aria-live="polite">
+        <!-- script.js will render book cards here -->
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+  <script>
+    // hook this page into shared script.js
+    window.addEventListener("load", function () {
+      window.appUI = { page: "admin" };
+      initUI();
+    });
+  </script>
+</body>
+</html>
